@@ -161,16 +161,21 @@ export const projectLibrary = (
   const books = projectBooks(library, siteLanguage)
     .map((book) => {
       const active = book.readingStatus === "reading" || book.rereading;
-      const parts = [
-        book.favorite && text.favorite[siteLanguage],
-        active && text.currentlyReading[siteLanguage],
-        book.rereading && text.rereading[siteLanguage],
+      // Each tag is keyed so the list can hide the tag of the active filter.
+      const tags: Array<LibraryPageData["books"][number]["tags"][number] | false> = [
+        book.favorite && { key: "favorites", label: text.favorite[siteLanguage] },
+        active && { key: "reading", label: text.currentlyReading[siteLanguage] },
+        book.rereading && { key: "rereading", label: text.rereading[siteLanguage] },
         !active &&
-          book.completionCount > 1 &&
-          text.readTimes[siteLanguage].replace("{count}", String(book.completionCount)),
-        book.nextRead && text.nextReads[siteLanguage],
-      ].filter((part): part is string => typeof part === "string");
-      return parts.length > 0 ? { ...book, relationship: parts.join(" · ") } : book;
+          book.completionCount === 1 && { key: "read", label: text.readOnce[siteLanguage] },
+        !active &&
+          book.completionCount > 1 && {
+            key: "read-times",
+            label: text.readTimes[siteLanguage].replace("{count}", String(book.completionCount)),
+          },
+        book.nextRead && { key: "next-reads", label: text.nextReads[siteLanguage] },
+      ];
+      return { ...book, tags: tags.filter((tag) => tag !== false) };
     })
     .toSorted(
       (left, right) =>
@@ -203,6 +208,8 @@ export const projectLibrary = (
     authorOrderLabel: text.authorOrderLabel[siteLanguage],
     resultCountLabel: text.resultCountLabel[siteLanguage],
     matchingResultCountLabel: text.matchingResultCountLabel[siteLanguage],
+    booksHeading: text.booksHeading[siteLanguage],
+    matchingCountLabel: text.matchingCountLabel[siteLanguage],
     emptyStateLabel: text.emptyStateLabel[siteLanguage],
     socialPreviewImageAlt: site.socialPreview.alt[siteLanguage],
     navigation: projectNavigation(site, publication),

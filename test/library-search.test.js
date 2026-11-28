@@ -45,6 +45,7 @@ const runLibraryScript = (script, books, search = "") => {
     dataset: {
       resultCountLabel: "{count} Books",
       matchingResultCountLabel: "{matching} of {total} Books",
+      matchingCountLabel: "{matching} of {total}",
     },
   });
   const announcement = element();
@@ -123,7 +124,7 @@ test("search reveals controls, normalizes case, diacritics, and punctuation, and
   ]);
 
   assert.equal(env.controls.hidden, false, "enhancement reveals the search controls");
-  assert.equal(env.count.textContent, "4 Books");
+  assert.equal(env.count.textContent, "4");
 
   env.input.value = "dostoevsky";
   env.input.dispatch("input");
@@ -131,7 +132,7 @@ test("search reveals controls, normalizes case, diacritics, and punctuation, and
     env.items.map((item) => item.hidden),
     [false, true, true, true],
   );
-  assert.equal(env.count.textContent, "1 of 4 Books");
+  assert.equal(env.count.textContent, "1 of 4");
 
   env.input.value = "FYODOR DOSTOEVSKY";
   env.input.dispatch("input");
@@ -160,7 +161,7 @@ test("search reveals controls, normalizes case, diacritics, and punctuation, and
     env.items.map((item) => item.hidden),
     [true, true, true, true],
   );
-  assert.equal(env.count.textContent, "0 of 4 Books");
+  assert.equal(env.count.textContent, "0 of 4");
   assert.equal(env.empty.hidden, false);
 });
 
@@ -185,7 +186,7 @@ test("clear restores the full listing and returns focus to the search control", 
   env.input.value = "scarlet";
   env.input.dispatch("input");
   assert.equal(env.clear.hidden, false);
-  assert.equal(env.count.textContent, "1 of 2 Books");
+  assert.equal(env.count.textContent, "1 of 2");
   assert.equal(env.empty.hidden, true);
   await new Promise((resolve) => setTimeout(resolve, 350));
   assert.equal(env.announcement.textContent, "1 of 2 Books");
@@ -193,7 +194,7 @@ test("clear restores the full listing and returns focus to the search control", 
   env.clear.dispatch("click");
 
   assert.equal(env.input.value, "");
-  assert.equal(env.count.textContent, "2 Books");
+  assert.equal(env.count.textContent, "2");
   assert.equal(env.empty.hidden, true);
   assert.equal(env.input.focused, true);
   assert.equal(env.clear.hidden, true);
@@ -251,7 +252,7 @@ test("Show combines with search and All directly restores the complete catalog",
     env.items.map((item) => item.hidden),
     [true, false, false],
   );
-  assert.equal(env.count.textContent, "2 of 3 Books");
+  assert.equal(env.count.textContent, "2 of 3");
   assert.equal(favorites.focused, true, "updating results retains radio focus");
 
   env.input.value = "gamma";
@@ -260,7 +261,7 @@ test("Show combines with search and All directly restores the complete catalog",
     env.items.map((item) => item.hidden),
     [true, true, false],
   );
-  assert.equal(env.count.textContent, "1 of 3 Books");
+  assert.equal(env.count.textContent, "1 of 3");
 
   env.input.value = "";
   choose(env.showChoices, "all");
@@ -268,7 +269,7 @@ test("Show combines with search and All directly restores the complete catalog",
     env.items.map((item) => item.hidden),
     [false, false, false],
   );
-  assert.equal(env.count.textContent, "3 Books");
+  assert.equal(env.count.textContent, "3");
 });
 
 test("readable URL state restores controls and unsupported or default values are omitted", async () => {

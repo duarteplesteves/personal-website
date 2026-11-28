@@ -104,7 +104,19 @@ const PublicBookSchema = Schema.Struct({
   rereading: Schema.Boolean,
   favorite: Schema.Boolean,
   nextRead: Schema.Boolean,
-  relationship: Schema.optionalKey(Schema.NonEmptyString),
+  tags: Schema.Array(
+    Schema.Struct({
+      key: Schema.Literals([
+        "favorites",
+        "reading",
+        "rereading",
+        "read",
+        "read-times",
+        "next-reads",
+      ]),
+      label: Schema.NonEmptyString,
+    }),
+  ),
   reflections: Schema.optionalKey(Schema.Array(Schema.NonEmptyString)),
 });
 
@@ -130,6 +142,8 @@ export const LibraryPageDataSchema = Schema.Struct({
   authorOrderLabel: Schema.NonEmptyString,
   resultCountLabel: Schema.NonEmptyString,
   matchingResultCountLabel: Schema.NonEmptyString,
+  booksHeading: Schema.NonEmptyString,
+  matchingCountLabel: Schema.NonEmptyString,
   emptyStateLabel: Schema.NonEmptyString,
   socialPreviewImageAlt: Schema.NonEmptyString,
   navigation: NavigationDataSchema,

@@ -27,7 +27,9 @@ const enhanceLibrary = () => {
 
   const totalLabel = count.dataset.resultCountLabel;
   const matchingLabel = count.dataset.matchingResultCountLabel;
-  if (totalLabel === undefined || matchingLabel === undefined) return;
+  const matchingCountLabel = count.dataset.matchingCountLabel;
+  if (totalLabel === undefined || matchingLabel === undefined || matchingCountLabel === undefined)
+    return;
 
   const items = Array.from(list.querySelectorAll<HTMLElement>("[data-search]"));
   const total = items.length;
@@ -43,6 +45,8 @@ const enhanceLibrary = () => {
   const tokensOf = (value: string) => normalize(value).split(" ").filter(Boolean);
   const collator = new Intl.Collator(document.documentElement.lang);
   let timer: ReturnType<typeof setTimeout> | undefined;
+  // The heading shows a bare count beside "Books"; announcements read the full phrase.
+  let summary = "";
 
   const replaceUrl = () => {
     const parameters = new URLSearchParams();
@@ -77,10 +81,11 @@ const enhanceLibrary = () => {
       return order === "author" ? author || title || id : title || author || id;
     });
     list.append(...items);
-    count.textContent =
-      tokens.length === 0 && show === "all"
-        ? totalLabel.replace("{count}", String(total))
-        : matchingLabel.replace("{matching}", String(matching)).replace("{total}", String(total));
+    const filtered = tokens.length > 0 || show !== "all";
+    const fill = (label: string) =>
+      label.replace("{matching}", String(matching)).replace("{total}", String(total));
+    count.textContent = filtered ? fill(matchingCountLabel) : String(total);
+    summary = filtered ? fill(matchingLabel) : totalLabel.replace("{count}", String(total));
     empty.hidden = matching > 0;
     clear.hidden = input.value === "";
   };
@@ -88,11 +93,11 @@ const enhanceLibrary = () => {
   const announce = (delay = 0) => {
     clearTimeout(timer);
     if (delay === 0) {
-      announcement.textContent = count.textContent;
+      announcement.textContent = summary;
       return;
     }
     timer = setTimeout(() => {
-      announcement.textContent = count.textContent;
+      announcement.textContent = summary;
     }, delay);
   };
 

@@ -10,7 +10,7 @@ export function Library({ content }: { content: LibraryPageData }) @{
       <h1>{content.heading}</h1>
       <p class="introduction">{content.introduction}</p>
       {content.currentlyReading && (
-        <section aria-labelledby="currently-reading-heading">
+        <section class="currently-reading" aria-labelledby="currently-reading-heading">
           <h2 id="currently-reading-heading">{content.currentlyReadingLabel}</h2>
           <ul class="book-lines" role="list">
             {content.currentlyReading.map((book) => (
@@ -23,18 +23,39 @@ export function Library({ content }: { content: LibraryPageData }) @{
           </ul>
         </section>
       )}
+      <h2 class="books-heading" id="books-heading">
+        {content.booksHeading}{" "}
+        <span
+          class="result-count"
+          data-result-count
+          data-result-count-label={content.resultCountLabel}
+          data-matching-result-count-label={content.matchingResultCountLabel}
+          data-matching-count-label={content.matchingCountLabel}
+        >
+          {String(content.books.length)}
+        </span>
+      </h2>
       <section
         class="library-controls"
-        aria-labelledby="library-controls-heading"
+        aria-labelledby="books-heading"
         data-library-controls
         hidden
       >
-        <h2 id="library-controls-heading" class="visually-hidden">
-          {content.searchLabel}
-        </h2>
         <div class="library-search">
-          <label for="library-search">{content.searchLabel}</label>
+          <label for="library-search" class="visually-hidden">
+            {content.searchLabel}
+          </label>
           <div class="library-search-field">
+            <svg aria-hidden="true" viewBox="0 0 16 16">
+              <circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path
+                d="m10.5 10.5 3.5 3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
             <input
               type="search"
               id="library-search"
@@ -52,7 +73,7 @@ export function Library({ content }: { content: LibraryPageData }) @{
         </div>
         <div class="library-options">
           <fieldset>
-            <legend>{content.showLabel}</legend>
+            <legend class="visually-hidden">{content.showLabel}</legend>
             <div class="library-choices">
               <label class="library-choice">
                 <input type="radio" name="library-show" value="all" checked />
@@ -78,7 +99,7 @@ export function Library({ content }: { content: LibraryPageData }) @{
               )}
             </div>
           </fieldset>
-          <fieldset>
+          <fieldset class="library-order">
             <legend>{content.orderByLabel}</legend>
             <div class="library-choices">
               <label class="library-choice">
@@ -93,14 +114,6 @@ export function Library({ content }: { content: LibraryPageData }) @{
           </fieldset>
         </div>
       </section>
-      <p
-        class="result-count"
-        data-result-count
-        data-result-count-label={content.resultCountLabel}
-        data-matching-result-count-label={content.matchingResultCountLabel}
-      >
-        {content.resultCountLabel.replace("{count}", String(content.books.length))}
-      </p>
       <p
         class="visually-hidden"
         aria-live="polite"
@@ -129,7 +142,13 @@ export function Library({ content }: { content: LibraryPageData }) @{
             <cite>{book.title}</cite>
             <span aria-hidden="true"> — </span>
             <span>{book.authors.map((author) => author.displayName).join(", ")}</span>
-            {book.relationship && <span class="relationship">{book.relationship}</span>}
+            {book.tags.length > 0 && (
+              <span class="book-tags">
+                {book.tags.map((tag) => (
+                  <span data-tag={tag.key}>{tag.label}</span>
+                ))}
+              </span>
+            )}
             {book.reflections?.map((reflection) => (
               <blockquote>{reflection}</blockquote>
             ))}
