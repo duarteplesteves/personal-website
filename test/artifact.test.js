@@ -77,9 +77,9 @@ test("documents retain accessibility basics", async () => {
   }
 
   const library = await (await get("/en/library")).text();
-  assert.match(library, /<label for="library-search">/);
-  assert.equal((library.match(/<fieldset>/g) ?? []).length, 2);
-  assert.equal((library.match(/<legend>/g) ?? []).length, 2);
+  assert.match(library, /<label for="library-search"[^>]*>/);
+  assert.equal((library.match(/<fieldset[\s>]/g) ?? []).length, 2);
+  assert.equal((library.match(/<legend[\s>]/g) ?? []).length, 2);
 });
 
 test("browser code stays within the static enhancement boundary", async () => {

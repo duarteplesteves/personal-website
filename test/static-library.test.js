@@ -33,12 +33,23 @@ for (const siteLanguage of ["en", "pt"]) {
     assert.match(listing, /<cite>Beleza<\/cite>/);
   });
 
-  test(`/${siteLanguage}/library shows quiet relationship metadata on Book lines`, async () => {
+  test(`/${siteLanguage}/library tags Book lines, keyed so the active filter's tag can hide`, async () => {
     const html = await readFile(`dist/${siteLanguage}/library/index.html`, "utf8");
 
-    const favorite = siteLanguage === "en" ? "Favourite" : "Favorito";
-    assert.match(html, new RegExp(`<span class="relationship">${favorite}</span>`));
+    const [favorite, read] = siteLanguage === "en" ? ["Favourite", "Read"] : ["Favorito", "Lido"];
+    assert.match(html, new RegExp(`<span data-tag="favorites">${favorite}</span>`));
+    assert.match(html, new RegExp(`<span data-tag="read">${read}</span>`));
     assert.doesNotMatch(html, /In collection|Na coleção/);
+    assert.ok(
+      siteCss.includes(`[name="library-show"]:not([value="all"]):checked) [data-tag="read"]`),
+      "Read tag shows only under All",
+    );
+    for (const filter of ["favorites", "next-reads"]) {
+      assert.ok(
+        siteCss.includes(`[value="${filter}"]:checked) [data-tag="${filter}"]`),
+        `${filter} filter hides its own tag`,
+      );
+    }
   });
 
   test(`/${siteLanguage}/library keeps browsing controls hidden without JavaScript and embeds browser data`, async () => {
@@ -55,7 +66,7 @@ for (const siteLanguage of ["en", "pt"]) {
       /\.enhanced \.library-controls\[hidden\] \{\s*display: flex !important;\s*\}/,
     );
     assert.match(html, /<input type="search"[^>]*data-library-search/);
-    assert.match(html, /<fieldset><legend>[^<]+<\/legend>/);
+    assert.match(html, /<fieldset[^>]*><legend[^>]*>[^<]+<\/legend>/);
     assert.match(html, /<input type="radio" name="library-show" value="all" checked/);
     assert.match(html, /<input type="radio" name="library-order" value="title" checked/);
     assert.match(html, /<input type="radio" name="library-order" value="author"/);
@@ -66,7 +77,7 @@ for (const siteLanguage of ["en", "pt"]) {
     assert.match(
       html,
       new RegExp(
-        `<p class="result-count"[^>]*>${siteLanguage === "en" ? "153 Books" : "153 livros"}</p>`,
+        `<h2 class="books-heading"[^>]*>${siteLanguage === "en" ? "Books" : "Livros"} <span class="result-count"[^>]*>153</span></h2>`,
       ),
     );
     assert.match(

@@ -68,8 +68,8 @@ library:
     en: Search
     pt: Pesquisar
   searchPlaceholder:
-    en: Title or author
-    pt: Título ou autor
+    en: Search title or author
+    pt: Pesquisar título ou autor
   clearSearchLabel:
     en: Clear search
     pt: Limpar pesquisa
@@ -97,6 +97,12 @@ library:
   matchingResultCountLabel:
     en: "{matching} of {total} Books"
     pt: "{matching} de {total} livros"
+  booksHeading:
+    en: Books
+    pt: Livros
+  matchingCountLabel:
+    en: "{matching} of {total}"
+    pt: "{matching} de {total}"
   emptyStateLabel:
     en: No books match your search.
     pt: Nenhum livro corresponde à pesquisa.
@@ -106,6 +112,9 @@ library:
   rereading:
     en: Rereading
     pt: A reler
+  readOnce:
+    en: Read
+    pt: Lido
   readTimes:
     en: Read {count} times
     pt: Lido {count} vezes

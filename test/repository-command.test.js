@@ -277,7 +277,7 @@ test("Readings and curation derive public Library and Home relationships", async
   assert.equal(built.status, 0, built.stderr);
   assert.match(
     libraryHtml,
-    /Ballad for Sophie(?:(?!<\/li>).)*Favourite · Currently reading · Rereading/s,
+    /Ballad for Sophie(?:(?!<\/li>).)*<span data-tag="favorites">Favourite<\/span><span data-tag="reading">Currently reading<\/span><span data-tag="rereading">Rereading<\/span>/s,
   );
   assert.match(homeHtml, /Currently reading(?:(?!<\/section>).)*Ballad for Sophie/s);
   assert.match(homeHtml, /Favourites(?:(?!<\/section>).)*Ballad for Sophie/s);
