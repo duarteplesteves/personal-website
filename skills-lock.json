@@ -61,12 +61,6 @@
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
       "computedHash": "15a2fb1659dd147f924d5f2dcf22d25b5d45a5cdce425b8f95af4ee66802988f"
     },
-    "coding-standards": {
-      "source": "dmmulroy/skills",
-      "sourceType": "github",
-      "skillPath": "coding-standards/SKILL.md",
-      "computedHash": "af2a55f527bbb5f362330d5224954f7e9790c2247b17f4f7fac177550c8c8bfd"
-    },
     "diagnosing-bugs": {
       "source": "mattpocock/skills",
       "sourceType": "github",

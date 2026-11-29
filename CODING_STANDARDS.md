@@ -1,10 +1,44 @@
----
-name: coding-standards
-description: Correct-by-construction TypeScript standards. Use for TypeScript engineering or when another skill needs the user's coding standards.
----
-These standards describe how to design and write TypeScript code in this codebase. They are especially intended for agents: inspect existing code before adding patterns, libraries, Adapters, or abstractions, but apply these standards to all new and refactored behavior. Follow existing conventions only when they are compatible with these standards.
+# Coding standards
 
-## Decision priority
+Judgement calls for review in this repo. The repo-specific sections come first; [General TypeScript](#general-typescript) follows, and the repo-specific sections win where they disagree. Effect and Octane have their own guides: `node_modules/effect/AGENTS.md` and https://octanejs.dev/docs/best-practices.
+
+`nub run check` already enforces formatting, lint (including the frontend import boundary), content validation and the no-analytics test. Review the rest.
+
+## Domain language
+
+- Code identifiers, content keys, UI copy and commit messages use the terms in `CONTEXT.md` (Book, Edition, Library, Work, Selected work…) and respect its _Avoid_ lists.
+- A change that introduces a new concept adds its `CONTEXT.md` entry in the same diff.
+
+## Content in two languages
+
+- Every visible string lives in `content/*.yaml` as an `en` + `pt` pair. Components render content; they hold no copy.
+- A copy change in one language changes the other in the same diff.
+
+## Rendering
+
+- Head tags and attributes go through Octane components, which escape them. Hand-built HTML strings in `render-site.ts` do not escape.
+- When a label and an interpolated value share one text node, render them as one template string (`` {`${label}: ${value}`} ``). Separate text pieces make Octane emit `<!-- -->` between them.
+- Pages work without JavaScript. Views, filters and ordering are built from HTML and CSS (`:has()`, form controls). `src/browser/` only adds enhancements, such as search and syncing state with query parameters.
+
+## Visual consistency
+
+- New UI uses the `site.css` colour tokens (`--text`, `--muted`, `--subtle`, `--focus`, `--hover`) and the existing type scale. A new colour, font size or one-off spacing value needs a stated reason.
+- The same kind of element (section title, tag list, nav link) shares one style across pages. Home is the reference.
+
+## Toolchain
+
+- Nub runs everything: installs, scripts and CI (`nub ci`, `nub run`, `nub exec`). Commands and lockfiles for npm, npx or bun are out of place.
+
+## Tests
+
+- A behaviour change comes with a test in `test/` against the built output in `dist/`. Cover both `en` and `pt` when the behaviour depends on content.
+- Prototype code (`*.prototype.*` files, `?variant=` switches, `PROTOTYPE` comments) stays on its prototype branch and never reaches `main`.
+
+## General TypeScript
+
+Apply these to all new code and to the full behaviour being refactored. Follow existing conventions only when they are compatible with them.
+
+### Decision priority
 
 When rules pull in different directions, use this order:
 
@@ -15,7 +49,7 @@ When rules pull in different directions, use this order:
 5. Avoid changing unrelated old code unless a broader migration is explicitly requested.
 6. Document meaningful trade-offs with comments or ADRs.
 
-## Core principles
+### Core principles
 
 - Prefer **errors as values** over `throw` / rejected promises for expected failures.
 - **Parse don't validate**. Parse early and as close to composition or application roots as possible. Do not merely validate and throw away the information learned.
@@ -28,7 +62,7 @@ When rules pull in different directions, use this order:
 - Test behavior through real seams; **avoid** module mocks and spy-driven tests.
 - Keep code discoverable for humans and agents.
 
-## Adapting to existing codebases
+### Adapting to existing codebases
 
 Before adding a new pattern or library, inspect the repo for existing choices around:
 
@@ -44,9 +78,9 @@ Apply these standards to all new code and to the full behavior being refactored.
 
 For example, if existing code uses exception-style errors, do not rewrite the whole system for an unrelated change. Represent known failures as typed values in new or refactored code, then translate them at the boundary into the outcome required by the existing framework. Preserve existing logging, tracing, metrics, and error-reporting hooks.
 
-## Errors and failures
+### Errors and failures
 
-### Expected failures are values
+#### Expected failures are values
 
 Every known failure mode should appear in the return type as a custom tagged error, even when the immediate caller cannot recover. A caller must handle the error or return it upward. At the outermost boundary, translate it into a valid outcome such as an HTTP response, CLI exit code, retry decision, dead letter, or startup error message.
 
@@ -78,7 +112,7 @@ Promise<User> // rejects for ordinary lookup/storage failures
 
 Promise rejection is equivalent to throwing. Catch unclassified third-party rejection inside the owning Adapter and translate it into a known tagged error before it crosses the Adapter boundary. Rejection may escape application code only for a defect.
 
-### Defects may throw or panic
+#### Defects may throw or panic
 
 Throw or panic only when a defect makes correct execution impossible, not merely because the current caller has no recovery strategy. Defects include:
 
@@ -99,7 +133,7 @@ export function notYetImplemented(msg?: string): never;
 
 Use `casesHandled` for exhaustive union handling. Avoid names like `absurd` or one-off `assertNever` helpers when the project already has these helpers.
 
-### Custom errors
+#### Custom errors
 
 Expected failures should use custom tagged errors, generally extending:
 
@@ -139,7 +173,7 @@ Result<User, UserNotFound | UserStoreUnavailable>
 
 Avoid broad `AppError`-style types except near entrypoints, orchestration, logging, and rendering layers.
 
-## Sensitive data, telemetry, and debugging
+### Sensitive data, telemetry, and debugging
 
 Prefer end-to-end structured tracing across requests, jobs, workflows, application modules, adapters, and external calls.
 
@@ -159,7 +193,7 @@ Use a `Redacted<T>` wrapper for sensitive values such as tokens, API keys, passw
 
 Wrap sensitive values at the boundary and unwrap only where the raw value is needed, usually inside an adapter making an external call.
 
-## Parse, don't validate
+### Parse, don't validate
 
 Boundary code should turn unknown or less-structured input into application or domain types before it enters inner code.
 
@@ -190,7 +224,7 @@ Use names that preserve meaning:
 
 Avoid `validateX` when the function returns a refined value. It parsed something.
 
-### Schemas
+#### Schemas
 
 Use schema libraries as boundary parsers, not as ad-hoc validators sprinkled through core logic.
 
@@ -204,7 +238,7 @@ Preference:
 
 Schema parsing should produce refined/domain types and typed custom errors where practical.
 
-## Branded types and correct construction
+### Branded types and correct construction
 
 Use branded/refined types when they prevent realistic misuse or invalid construction, especially for:
 
@@ -219,7 +253,7 @@ Avoid optional/null/undefined values in functions that require a value. Push opt
 
 Avoid `Partial<T>` as an application/domain input unless partiality is the real domain concept. Prefer explicit input types for each operation.
 
-## State machines and boolean blindness
+### State machines and boolean blindness
 
 When an entity has meaningful lifecycle states, model them with tagged unions or equivalent value classes.
 
@@ -262,7 +296,7 @@ isExpired(token): boolean;
 hasPermission(user, permission): boolean;
 ```
 
-## Modules and abstractions
+### Modules and abstractions
 
 **Domain Module**, **Application Service Module**, and **Adapter Module** name responsibilities, not required folders, suffixes, or TypeScript constructs. A module may be a function, object, class, file, or package with a cohesive public interface. Use the roles at any scale; do not create three layers when the behavior does not need them.
 
@@ -283,7 +317,7 @@ external input -> inbound Adapter -> Domain Module
 
 The composition root constructs concrete Adapters and supplies them to Application Services. Dependencies point inward: Domain Modules know neither services nor Adapters; Application Services know application-owned port contracts, not concrete technologies; Adapters depend on those contracts and translate at the edge.
 
-### Choosing a role
+#### Choosing a role
 
 Classify code by the responsibility that would make it change:
 
@@ -294,7 +328,7 @@ Classify code by the responsibility that would make it change:
 
 Split an abstraction when it owns more than one of these reasons to change. Do not split code merely to satisfy the taxonomy: a pure operation may need only a Domain Module, while a simple boundary may call an Application Service with no new domain type.
 
-### Applying the roles in any codebase
+#### Applying the roles in any codebase
 
 For a new feature or a local refactor:
 
@@ -309,7 +343,7 @@ Apply these responsibilities inside the project's existing layout and framework 
 
 For example, in password reset: `EmailAddress` and `ResetToken` are Domain Modules; `PasswordReset` is the Application Service; an HTTP route is an inbound Adapter; Postgres and email-provider implementations are outbound Adapters; bootstrap performs the wiring.
 
-### Deep modules
+#### Deep modules
 
 A deep module hides substantial behavior, invariants, policy, sequencing, or translation behind a cohesive, low-burden interface. Low-burden does not necessarily mean few functions.
 
@@ -320,7 +354,7 @@ Use the deletion test:
 - if deleting the module makes complexity disappear, it was probably pass-through waste
 - if deleting it spreads complexity across callers, it was probably earning its keep
 
-### Domain Modules
+#### Domain Modules
 
 A **Domain Module** is a pure, type-centric abstract data type in the OCaml tradition. It centers one primary domain type or tightly related type family and owns what values mean and which operations are legal.
 
@@ -362,7 +396,7 @@ Domain Modules may use plain functions, immutable value classes, or static-style
 - do not hide dependencies or I/O inside domain value classes
 - avoid inheritance for domain behavior
 
-### Application Service Modules
+#### Application Service Modules
 
 An **Application Service Module** owns one cohesive application operation or capability, such as `PasswordReset`, `Invitations`, or `SubscriptionLifecycle`. It applies application policy and sequences effects through narrow, application-owned ports while delegating intrinsic business rules to Domain Modules.
 
@@ -380,7 +414,7 @@ It should not parse protocol envelopes, render responses, execute SQL, translate
 
 There is no arbitrary method limit. Split methods that represent unrelated capabilities, change for different reasons, or require unrelated dependencies. Avoid vague names such as `Manager`, `Processor`, `Helper`, or generic `UserService` unless established by the project.
 
-### Adapter Modules
+#### Adapter Modules
 
 An **Adapter Module** owns one boundary's translation and technology mechanics. Use one whenever application code crosses a framework, protocol, serialization, process, persistence, runtime, or third-party boundary.
 
@@ -393,11 +427,11 @@ An Adapter should own schema/DTO translation, framework lifecycle, external erro
 
 A port is not an Adapter. A port is the application-owned contract that states what an operation needs; an outbound Adapter is one replaceable implementation. Do not add an Adapter that only forwards the same shape to another internal module without hiding real translation or mechanics.
 
-### Composition root
+#### Composition root
 
 The composition root parses environment and configuration, acquires resources, constructs concrete Adapters, and injects them into Application Services. Keep framework bindings and concrete wiring here; do not turn the composition root into a place for domain rules, application policy, or reusable boundary translation.
 
-## Application-owned ports and Adapter reuse
+### Application-owned ports and Adapter reuse
 
 Define ports beside the Application Service that needs them and in the application's language, not the provider's language. Depend on the smallest meaningful capability the operation uses; let a cohesive concrete Adapter be wider. Port inputs, outputs, and errors must be application/domain types rather than raw rows, SDK objects, or framework values.
 
@@ -425,7 +459,7 @@ export class PostgresUsers {
 
 This avoids both mega-repositories and one-method adapter sprawl.
 
-### Adapter reuse audit
+#### Adapter reuse audit
 
 Before creating a new adapter or service, agents must audit existing adapters/services.
 
@@ -441,7 +475,7 @@ Do not require an ADR for a routine feature-level Adapter or Application Service
 - why reuse or extension did not fit
 - why the new boundary or pattern is a separate cohesive capability
 
-### Repositories and persistence
+#### Repositories and persistence
 
 Avoid repository-per-table by default.
 
@@ -449,7 +483,7 @@ Repository-like adapters are acceptable when they represent a cohesive domain pe
 
 Treat raw database rows and ORM models as infrastructure DTOs. Parse them before application/core logic. Keep SQL/ORM details inside infrastructure adapters or persistence modules.
 
-## Functional core, imperative shell, and entrypoints
+### Functional core, imperative shell, and entrypoints
 
 Domain Modules form the functional core. Application Service Modules and Adapter Modules form the imperative shell, but only Adapters contain technology-specific concerns. This keeps the same application operation reusable across REST, CLI, GraphQL, workers, and other entrypoints.
 
@@ -464,7 +498,7 @@ Entrypoint Adapters should be thin protocol translation layers. They parse proto
 
 Within authentication and authorization, inbound Adapters verify boundary credentials and produce a parsed identity such as `Principal`, `Session`, or `CommandActor`. Domain Modules may define pure permission decisions over parsed domain values. Application Services gather the required context and enforce those decisions while carrying out an application operation. Adapters project missing or invalid credentials and denied operations into protocol-specific outcomes; they do not define permission policy.
 
-## Workflows, transactions, and idempotency
+### Workflows, transactions, and idempotency
 
 Use ordinary function calls or database transactions for simple single-boundary operations.
 
@@ -484,7 +518,7 @@ Any externally observable mutation or state transition that may be retried needs
 
 Retrying should not rely on “probably safe” side effects.
 
-## Testing
+### Testing
 
 Add an end-to-end test whenever the behavior can be exercised through its real public entrypoint in the normal test environment without unreliable third parties or unreasonable setup, runtime, or cost. Add lower-level tests when they provide extra coverage for important cases.
 
@@ -515,7 +549,7 @@ Avoid spy-driven tests like `expect(sendEmail).toHaveBeenCalledWith(...)` unless
 
 For persistence behavior, prefer SQLite/local DB-backed tests over hand-rolled in-memory fakes when SQL/schema/transaction behavior matters.
 
-### Property tests and arbitraries
+#### Property tests and arbitraries
 
 Use `fast-check` where properties are clearer than examples, especially for:
 
@@ -537,7 +571,7 @@ src/billing/
 
 Tests should not bypass parsers, smart constructors, or invariants.
 
-## TypeScript style and safety
+### TypeScript style and safety
 
 Use strict TypeScript settings where practical:
 
@@ -558,7 +592,7 @@ type CreateUserInput = {
 
 Mutation is acceptable inside localized imperative shell code, performance-sensitive internals, builders, or adapters when hidden behind a precise interface.
 
-### Casts, `any`, and non-null assertions
+#### Casts, `any`, and non-null assertions
 
 Avoid:
 
@@ -586,7 +620,7 @@ type Fn = (...args: any[]) => unknown;
 
 Do not use `!`. Branch, parse, or refine instead.
 
-## Imports, exports, and files
+### Imports, exports, and files
 
 Prefer direct imports from the file that owns the abstraction. Avoid barrel files / `index.ts` re-export layers by default.
 
@@ -642,7 +676,7 @@ Keep only helpers justified by the target project. Keep domain and application p
 
 No arbitrary file-size limits. Prefer cohesion and discoverability over small files for their own sake. Split when a file has multiple unrelated reasons to change or callers must understand unrelated concepts.
 
-## Comments and JSDoc
+### Comments and JSDoc
 
 Comments should explain invariants, trade-offs, non-obvious domain rules, and safety justifications. Avoid comments that narrate obvious code.
 
@@ -693,7 +727,7 @@ export type CreateUserInput = {
 };
 ```
 
-## Configuration and resources
+### Configuration and resources
 
 Parse environment/config at startup or the earliest boundary into typed config with branded/redacted values where appropriate. Return known configuration failures as tagged error values. The composition root should report a safe startup message and terminate rather than treating invalid configuration as an internal defect.
 
@@ -707,7 +741,7 @@ Avoid mutable singletons/global state. Constants and pure lookup tables are fine
 
 Inject `Clock` / `Random` services into dependency-bearing modules. Pure domain functions may accept explicit `now` / random values.
 
-## Quick agent checklist
+### Quick agent checklist
 
 Before coding:
 

@@ -10,6 +10,7 @@
     "add:book": "nub scripts/add-book.ts",
     "import:isbn": "nub scripts/import-isbn.ts",
     "validate": "nub scripts/validate.ts",
+    "screenshot": "nub scripts/screenshot.ts",
     "typecheck": "tsrx-tsc --noEmit",
     "lint": "oxlint src scripts test vite.config.ts",
     "format": "oxfmt --write src scripts test vite.config.ts package.json tsconfig.json",

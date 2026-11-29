@@ -24,4 +24,5 @@ This repository renders static HTML with Octane `.tsrx` components.
 
 Before writing Octane or `.tsrx` code, read https://octanejs.dev/docs/best-practices.
 For API details, see https://octanejs.dev/llms.txt or the types in `node_modules/octane/dist`.
+To screenshot a page, run `nub run screenshot <path> <out.png> [<path> <out.png> ...]`. `WIDTH`/`HEIGHT` set an exact viewport, mobile widths included; keep `HEIGHT` to the region in question, since every image costs context.
 Use `@for` and `@if` blocks for head tags (`<title>`, `<meta>`, `<link>`): Octane does not hoist them out of `.map` or `&&` expressions.
