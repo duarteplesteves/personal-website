@@ -129,8 +129,8 @@ work:
             endedOn: 2025-09
             current: false
         description:
-          en: I moved between client projects and unfamiliar domains, learning each one as I worked.
-          pt: Passei por projetos para clientes e domínios que não conhecia, aprendendo cada um enquanto trabalhava nele.
+          en: I built frontend features for an intellectual property platform and contributed to the design system it used.
+          pt: Desenvolvi funcionalidades de frontend para uma plataforma de propriedade intelectual e contribuí para o design system usado no projeto.
       - company: Bliss Applications
         roles:
           - title:
