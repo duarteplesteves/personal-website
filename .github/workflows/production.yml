@@ -76,8 +76,7 @@ jobs:
           for page in home library; do
             path=en/
             if test "$page" = library; then path=en/library/; fi
-            nubx -q -y lighthouse@13.0.3 "https://duarteesteves.com/$path" --quiet --chrome-flags='--headless --no-sandbox' --only-categories=performance,accessibility,seo,best-practices --output=json --output-path="lighthouse/$page.json"
-            jq -e '.audits["largest-contentful-paint"].numericValue <= 2500 and .audits["cumulative-layout-shift"].numericValue <= 0.1 and .audits["total-blocking-time"].numericValue <= 200 and .categories.accessibility.score == 1' "lighthouse/$page.json" > /dev/null
+            nubx -q -y lighthouse@13.6.0 "https://duarteesteves.com/$path" --quiet --chrome-flags='--headless --no-sandbox' --only-categories=performance,accessibility,seo,best-practices --output=json --output-path="lighthouse/$page.json"
           done
           {
             echo '### Lighthouse lab results'
@@ -88,8 +87,22 @@ jobs:
             done
             echo
             echo 'INP needs field data; TBT is the launch lab responsiveness guard.'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          failed=0
+          for page in home library; do
+            # Name each failed budget so a red run says why.
+            jq -r --arg page "$page" '[
+              (if .runtimeError then "Lighthouse error \(.runtimeError.code)" else empty end),
+              (.audits["largest-contentful-paint"].numericValue | if . > 2500 then "LCP \(floor) ms > 2500" else empty end),
+              (.audits["cumulative-layout-shift"].numericValue | if . > 0.1 then "CLS \(.) > 0.1" else empty end),
+              (.audits["total-blocking-time"].numericValue | if . > 200 then "TBT \(floor) ms > 200" else empty end),
+              (if .categories.accessibility.score != 1 then "accessibility \(.categories.accessibility.score) < 1 (\([.audits[.categories.accessibility.auditRefs[].id] | select(.score == 0) | .id] | join(", ")))" else empty end)
+            ] | .[] | "::error::\($page): \(.)"' "lighthouse/$page.json" | tee errors
+            if test -s errors; then failed=1; fi
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
           name: lighthouse-production
           path: lighthouse
