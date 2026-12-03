@@ -17,6 +17,8 @@ Site content is authored as constrained YAML and validated with Effect. The prod
 
 Use `nub run identifier` to produce a UUIDv7 for durable authored records. Published documents contain no application runtime; small browser scripts progressively enhance language selection and Library search. Oxc provides repository linting and formatting, including native `.tsrx` support.
 
+The web fonts in `public/assets/fonts/` are cut-down DM Sans files made by `scripts/subset-fonts.py`, which also writes their `@font-face` rules into `src/site.css`. The build does not run it: rerun it by hand (setup is in the script) and commit its output when `test/fonts.test.js` fails, which happens when content uses a new accented character or `site.css` a new weight.
+
 Octane and its TSRX TypeScript plugin release almost daily, so they are exempted from Nub's package-age gate in `.npmrc`. Their versions remain exact and lockfile-verified.
 
 ## Production and rollback

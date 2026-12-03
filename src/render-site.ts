@@ -55,6 +55,10 @@ const localizedDiscovery = (content: PageData, publication: Publication) => {
   })}${structuredData}`;
 };
 
+/** Every page draws its text from the core font file, so fetch it alongside the stylesheet. */
+const fontPreload =
+  '<link rel="preload" href="/assets/fonts/dm-sans-core.woff2" as="font" type="font/woff2" crossorigin>';
+
 const htmlDocument = (
   language: string,
   rendered: ReturnType<typeof renderToStaticMarkup>,
@@ -62,7 +66,7 @@ const htmlDocument = (
   discovery: string,
   browserModule?: string,
 ) =>
-  `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cstyle%3Ecircle{fill:%232c2722}@media (prefers-color-scheme:dark){circle{fill:%23f9f9f9}}%3C/style%3E%3Ccircle cx='32' cy='32' r='22'/%3E%3C/svg%3E">${rendered.head ?? ""}${discovery}${rendered.css}${browserModule === undefined ? "" : '<script>document.documentElement.classList.add("enhanced")</script>'}<link rel="stylesheet" href="/assets/site.css"></head><body>${rendered.html}<script>${enhancement}</script>${browserModule === undefined ? "" : `<script type="module" src="${browserModule}"></script>`}</body></html>`;
+  `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cstyle%3Ecircle{fill:%232c2722}@media (prefers-color-scheme:dark){circle{fill:%23f9f9f9}}%3C/style%3E%3Ccircle cx='32' cy='32' r='22'/%3E%3C/svg%3E">${rendered.head ?? ""}${discovery}${rendered.css}${browserModule === undefined ? "" : '<script>document.documentElement.classList.add("enhanced")</script>'}${fontPreload}<link rel="stylesheet" href="/assets/site.css"></head><body>${rendered.html}<script>${enhancement}</script>${browserModule === undefined ? "" : `<script type="module" src="${browserModule}"></script>`}</body></html>`;
 
 function renderHome(content: HomePageData, publication: Publication) {
   const rendered = renderToStaticMarkup(Home, { content }, { headChannel: "separate" });
@@ -116,5 +120,5 @@ export function renderMissing(content: RootPageData, siteLanguage?: SiteLanguage
   const body = bilingual
     ? `<main><h1><span lang="pt-PT">${content.missingPage.heading.pt}</span> · <span lang="en-GB">${content.missingPage.heading.en}</span></h1><p lang="pt-PT">${content.missingPage.description.pt} <a href="${content.homePathnames.pt}">${content.missingPage.homeLabel.pt}</a></p><p lang="en-GB">${content.missingPage.description.en} <a href="${content.homePathnames.en}">${content.missingPage.homeLabel.en}</a></p></main>`
     : `<main><h1>${content.missingPage.heading[siteLanguage]}</h1><p>${content.missingPage.description[siteLanguage]}</p><a href="${content.homePathnames[siteLanguage]}">${content.missingPage.homeLabel[siteLanguage]}</a></main>`;
-  return `<!doctype html><html lang="${bilingual ? "en" : findPublication("home", siteLanguage).documentLanguage}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="robots" content="noindex, follow"><link rel="stylesheet" href="/assets/site.css"></head><body>${body}</body></html>`;
+  return `<!doctype html><html lang="${bilingual ? "en" : findPublication("home", siteLanguage).documentLanguage}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="robots" content="noindex, follow">${fontPreload}<link rel="stylesheet" href="/assets/site.css"></head><body>${body}</body></html>`;
 }
