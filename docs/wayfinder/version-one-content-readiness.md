@@ -43,7 +43,7 @@ Display one company stint per entry in reverse chronological order. Employer nam
 
 | Company | Role and dates | Safe responsibility boundary | Safe source pointer | Required public destination | Readiness |
 | --- | --- | --- | --- | --- | --- |
-| Pixelmatters | Frontend Engineer · September 2025–present | Frontend engineering across client product work and the public Pixelmatters website. | Duarte's confirmed employment history and [LinkedIn](https://www.linkedin.com/in/duarteplesteves). | None. | Ready for implementation; confirm the role remains ongoing before publication. |
+| Pixelmatters | Frontend Engineer · September 2025–September 2026 | Frontend engineering across client product work and the public Pixelmatters website. | Duarte's confirmed employment history and [LinkedIn](https://www.linkedin.com/in/duarteplesteves). | None. | Ready for implementation. |
 | BEAM – Managed IT Solutions | Frontend Developer · June 2024–September 2025 | Frontend product engineering in greenfield and client contexts, including an anonymized intellectual-property platform. | Duarte's confirmed employment history and [LinkedIn](https://www.linkedin.com/in/duarteplesteves). | None. | Ready for implementation. |
 | Bliss Applications | Frontend Developer · June 2022–January 2024 | Frontend delivery across complex e-commerce and event experiences. These remain Experience context rather than launch Selected Work. | Duarte's confirmed employment history and [LinkedIn](https://www.linkedin.com/in/duarteplesteves). | None. | Ready for implementation. |
 
