@@ -59,7 +59,7 @@ test("localized Home artifacts present one ordered Work section", async () => {
       fastiSummary:
         "I’m building fasti, an open-source TypeScript library for adding bookings to an application. It finds available times and handles booking, rescheduling and cancellation using the application’s own database.",
       mafaldaSummary:
-        "I designed and built this private platform for a nutrition practice, from the interface to the database. The team uses it to manage patient records, write clinical notes and book appointments.",
+        "I built this private platform for a nutrition practice with a designer, from the interface to the database. The team uses it to manage patient records, write clinical notes and book appointments.",
       detailedEntryPoints: [
         "I wanted a small, quiet place for my work, books, and other curiosities.",
         "I worked on interfaces for identity-provider operations",
@@ -87,7 +87,7 @@ test("localized Home artifacts present one ordered Work section", async () => {
       fastiSummary:
         "Estou a desenvolver o fasti, uma biblioteca de código aberto em TypeScript para integrar marcações numa aplicação. Permite consultar a disponibilidade, fazer e remarcar marcações ou cancelá-las, usando a base de dados da própria aplicação.",
       mafaldaSummary:
-        "Concebi e desenvolvi esta plataforma privada para uma prática de nutrição, da interface à base de dados. A equipa usa-a no dia a dia para gerir fichas de pacientes, registar notas clínicas e marcar consultas.",
+        "Desenvolvi esta plataforma privada para uma prática de nutrição, da interface à base de dados, com o design a cargo de outra pessoa. A equipa usa-a no dia a dia para gerir fichas de pacientes, registar notas clínicas e marcar consultas.",
       detailedEntryPoints: [
         "Queria um lugar pequeno e tranquilo para o meu trabalho, os meus livros e outras curiosidades.",
         "Trabalhei em interfaces para operações de fornecedores de identidade",
@@ -168,7 +168,7 @@ test("localized Home artifacts present derived Experience without résumé treat
     en: {
       heading: "Experience",
       entries: [
-        ["Pixelmatters", "Frontend Engineer", "September 2025–present"],
+        ["Pixelmatters", "Frontend Engineer", "September 2025–September 2026"],
         ["BEAM – Managed IT Solutions", "Frontend Engineer", "June 2024–September 2025"],
         ["Bliss Applications", "Frontend Engineer", "June 2022–January 2024"],
       ],
@@ -176,7 +176,7 @@ test("localized Home artifacts present derived Experience without résumé treat
     pt: {
       heading: "Experiência",
       entries: [
-        ["Pixelmatters", "Engenheiro frontend", "setembro de 2025–presente"],
+        ["Pixelmatters", "Engenheiro frontend", "setembro de 2025–setembro de 2026"],
         ["BEAM – Managed IT Solutions", "Engenheiro frontend", "junho de 2024–setembro de 2025"],
         ["Bliss Applications", "Engenheiro frontend", "junho de 2022–janeiro de 2024"],
       ],

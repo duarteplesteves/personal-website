@@ -40,13 +40,13 @@ work:
         pt: Mafalda Esteves Nutrição
       description:
         en: >-
-          I designed and built this private platform for a nutrition practice,
+          I built this private platform for a nutrition practice with a designer,
           from the interface to the database. The team uses it to manage patient
           records, write clinical notes and book appointments.
         pt: >-
-          Concebi e desenvolvi esta plataforma privada para uma prática de nutrição,
-          da interface à base de dados. A equipa usa-a no dia a dia para gerir fichas
-          de pacientes, registar notas clínicas e marcar consultas.
+          Desenvolvi esta plataforma privada para uma prática de nutrição, da interface
+          à base de dados, com o design a cargo de outra pessoa. A equipa usa-a no dia a
+          dia para gerir fichas de pacientes, registar notas clínicas e marcar consultas.
     - title:
         en: This site
         pt: Este site
@@ -77,10 +77,10 @@ work:
         en: Pixelmatters website
         pt: Site da Pixelmatters
       points:
-        - en: I turn the design team's work into code for pages that rarely share the same shape.
-          pt: Transformo o trabalho da equipa de design em código para páginas que raramente têm a mesma forma.
-        - en: Much of my work is in the details — layout, motion, content flexibility, and speed.
-          pt: Grande parte do meu trabalho está nos pormenores — estrutura, animação, flexibilidade do conteúdo e rapidez.
+        - en: I turned the design team's work into code for pages that rarely share the same shape.
+          pt: Transformei o trabalho da equipa de design em código para páginas que raramente têm a mesma forma.
+        - en: Much of my work was in the details — layout, motion, content flexibility, and speed.
+          pt: Grande parte do meu trabalho esteve nos pormenores — estrutura, animação, flexibilidade do conteúdo e rapidez.
       technologies:
         - Next.js
         - Payload CMS
@@ -116,10 +116,11 @@ work:
               en: Frontend Engineer
               pt: Engenheiro frontend
             startedOn: 2025-09
-            current: true
+            endedOn: 2026-09
+            current: false
         description:
-          en: I work on client products and the Pixelmatters website, usually close to designers.
-          pt: Trabalho em produtos para clientes e no site da Pixelmatters, quase sempre lado a lado com designers.
+          en: I worked on client products and the Pixelmatters website, usually close to designers.
+          pt: Trabalhei em produtos para clientes e no site da Pixelmatters, quase sempre lado a lado com designers.
       - company: BEAM – Managed IT Solutions
         roles:
           - title:
